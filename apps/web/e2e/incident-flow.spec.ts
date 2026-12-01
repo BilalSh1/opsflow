@@ -30,7 +30,12 @@ test('report, investigate, comment on and resolve an incident', async ({
 
   await page.getByLabel('Add a comment').fill('Rolled back the deploy.')
   await page.getByRole('button', { name: 'Comment', exact: true }).click()
-  await expect(page.getByText('Rolled back the deploy.')).toBeVisible()
+  // The box keeps its text until the comment is saved, so look for the
+  // comment in the list, not anywhere on the page.
+  await expect(page.getByLabel('Add a comment')).toHaveValue('')
+  await expect(
+    page.getByRole('list').getByText('Rolled back the deploy.'),
+  ).toBeVisible()
 
   await details.getByLabel('Status').selectOption('RESOLVED')
   await expect(
